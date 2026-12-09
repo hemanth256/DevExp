@@ -1,0 +1,27 @@
+<p class="intro">A matrix engine can finish on time and still return the wrong answer. For a robot operating far from its operator, the distinction matters. SentinelCore’s design asks what evidence an accelerator could provide about a result before the host acts on it.</p>
+<h2 id="design">Inside the compute array</h2>
+<p>The seminar reviews two ways to make small arithmetic operations efficient. Packed SIMD, illustrated by P-Box, places several low-precision values in a register and operates on them together. A systolic array instead moves operands between neighbouring processing elements (PEs). SentinelCore’s prototype follows the second approach. Its signed 8-bit operands travel horizontally and vertically through a fixed grid of 256 PE positions, meeting at a multiply–accumulate operation.</p>
+<p>The resource controller chooses an upper-left square for each job. Selecting a smaller region changes which positions participate. The chip still contains the full array, and the selection alone tells us little about its power draw.</p>
+<div class="array-demo">
+<h3>Select an active region</h3>
+<div class="region-options" role="group" aria-label="Array dimensions"></div>
+<div class="array-layout"><div class="pe-grid" aria-hidden="true"></div><div><strong id="pe-count" aria-live="polite">4 of 256</strong><p>active PE positions</p><p class="legend">Purple cells participate in the selected job.</p></div></div>
+</div>
+<h2 id="checks">Three checks with different jobs</h2>
+<p>A correct multiply–accumulate unit is only the first check. At array level, two valid operands can reach a cell one cycle apart. Each multiplication may be legal while the final matrix is wrong. An independently calculated reference matrix lets a testbench catch this alignment error.</p>
+<p>The seminar proposes a second layer for deployed hardware. Memory built-in self-test (MBIST) writes and reads patterns to expose memory faults. Logic built-in self-test (LBIST) applies test stimuli to logic and evaluates the response. A controller must schedule intrusive tests, especially when inference still needs the memory under test.</p>
+<p>A third layer observes operating conditions over time. A temperature or timing trend can prompt a diagnostic check. To use that observation for recovery, the controller also needs a way to locate the fault, isolate the affected resource, and verify the replacement result. These are proposed capabilities.</p>
+<h2 id="evidence">What the prototype demonstrated</h2>
+<table><caption>Results reported for the existing RTL and FPGA implementation</caption><thead><tr><th scope="col">Check</th><th scope="col">Reported result and scope</th></tr></thead><tbody>
+<tr><th scope="row">PE arithmetic</th><td>1,000 randomized tests passed, alongside directed checks. The PE testbench reached all of its defined functional coverage points.</td></tr>
+<tr><th scope="row">Region control</th><td>All 11 controller UVM tests passed. Integrated tests also passed for the four supported array sizes.</td></tr>
+<tr><th scope="row">Integrated verification</th><td>Overall functional coverage reached 72.50%. RTL toggle coverage was 23.61%. Neither percentage measures the fraction of hardware faults detected.</td></tr>
+<tr><th scope="row">FPGA timing</th><td>The reported Artix-7 XC7A100T implementation met a 100 MHz constraint with +0.845 ns worst setup slack and +0.029 ns worst hold slack. These margins apply to the analyzed build.</td></tr>
+</tbody></table>
+<h2 id="next">What would establish fault detection?</h2>
+<p>Start with a repeatable experiment. Run a known matrix through the array, inject a defined error into one accumulator, and compare the output with an independent reference. Record whether the checker flags the corruption before the host accepts the result. Repeat across positions, cycles, and active regions, including no-fault runs to measure false alarms.</p>
+<p>Recovery needs a separate test. If a spare PE or a remapping path is introduced, repeat the workload after isolation and verify the entire output matrix. Detection rate, recovery latency, and the cost in area and power would then give a designer a basis for deciding when the added circuitry is worthwhile.</p>
+<p>The slides also explore INT4 and FP8 execution. The report provides a narrower, concrete starting point in signed 8-bit arithmetic. Independent result checking, diagnostic coverage, and validated repair remain open engineering milestones.</p>
+<h2 id="sources">Source notes</h2>
+<ul><li>V Hemanth, <cite>In-Field Auto Diagnostic Edge AI Coprocessor</cite>, seminar report, chapters 6–8. Verification results, FPGA timing, limitations, and proposed evaluation.</li><li>V Hemanth, <cite>In-Field Auto-Diagnostic Edge AI Coprocessor</cite>, ECQ 413 seminar presentation, sections 2.3–2.8. Packed arithmetic, silicon lifecycle management, and proposed runtime architecture. Guided by Dr. Ansal K A.</li></ul>
+<p><a class="btn" href="../projects/sentinelcore.html">Explore the SentinelCore project</a></p>

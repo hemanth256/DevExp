@@ -1,0 +1,10 @@
+[
+  {
+    "slug": "sentinelcore-in-field-diagnostics",
+    "type": "Case study",
+    "title": "How can an edge AI chip check its own work?",
+    "summary": "A review of SentinelCore’s configurable compute array, the evidence from its FPGA implementation, and the path to in-field fault diagnosis.",
+    "image": "sentinelcore.webp",
+    "image_alt": "Concept illustration of the SentinelCore processor"
+  }
+]
