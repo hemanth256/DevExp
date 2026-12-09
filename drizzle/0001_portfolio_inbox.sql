@@ -1,0 +1,11 @@
+CREATE TABLE submissions (
+  id TEXT PRIMARY KEY,
+  received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  answers TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT '',
+  quote TEXT NOT NULL DEFAULT '',
+  approved INTEGER NOT NULL DEFAULT 0
+);
